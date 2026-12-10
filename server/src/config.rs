@@ -1,5 +1,6 @@
 use std::{collections::HashMap, net::IpAddr, ops::RangeInclusive, path::PathBuf};
 
+use anyhow::Context;
 use cfg_if::cfg_if;
 use clap::{Parser, ValueEnum};
 use lazy_static::lazy_static;

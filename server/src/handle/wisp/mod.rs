@@ -10,13 +10,9 @@ use cfg_if::cfg_if;
 use event_listener::Event;
 use futures_util::{future::Either, FutureExt, SinkExt, StreamExt};
 use log::{debug, trace};
-use tokio::{
-	io::{AsyncWriteExt, BufReader},
-	net::TcpStream,
-	select,
-	task::JoinSet,
-	time::interval,
-};
+#[cfg(feature = "speed-limit")]
+use tokio::io::BufReader;
+use tokio::{io::AsyncWriteExt, net::TcpStream, select, task::JoinSet, time::interval};
 use tokio_util::compat::{FuturesAsyncReadCompatExt, FuturesAsyncWriteCompatExt};
 use uuid::Uuid;
 use wisp_mux::{
@@ -27,6 +23,7 @@ use wisp_mux::{
 use wispnet::route_wispnet;
 
 use crate::{
+	listener::Duplex,
 	route::{WispResult, WispStreamWrite, WispWsStreamWrite},
 	stream::{ClientStream, ResolvedPacket},
 	CLIENTS, CONFIG,
@@ -45,7 +42,7 @@ async fn copy_fast(
 	#[cfg(not(feature = "speed-limit"))]
 	{
 		let (muxrx, muxtx) = mux.into_async_rw().into_split();
-		let mut mux = tokio::io::duplex(muxrx.compat(), muxtx.compat_write());
+		let mut mux = Duplex::new(muxrx.compat(), muxtx.compat_write());
 		let mut tcp = tcp;
 
 		tokio::io::copy_bidirectional(&mut tcp, &mut mux).await?;
