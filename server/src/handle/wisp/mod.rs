@@ -42,23 +42,31 @@ async fn copy_fast(
 		async_speed_limit::clock::StandardClock,
 	>,
 ) -> std::io::Result<()> {
-	let (muxrx, muxtx) = mux.into_async_rw().into_split();
-	let mut muxrx = muxrx.compat();
-	let mut muxtx = muxtx.compat_write();
+	#[cfg(not(feature = "speed-limit"))]
+	{
+		let (muxrx, muxtx) = mux.into_async_rw().into_split();
+		let mut mux = tokio::io::duplex(muxrx.compat(), muxtx.compat_write());
+		let mut tcp = tcp;
 
-	let (tcprx, mut tcptx) = tcp.into_split();
+		tokio::io::copy_bidirectional(&mut tcp, &mut mux).await?;
+	}
 
 	#[cfg(feature = "speed-limit")]
-	let tcprx = read_limit.limit(tcprx);
-	#[cfg(feature = "speed-limit")]
-	let mut tcptx = write_limit.limit(tcptx);
+	{
+		let (muxrx, muxtx) = mux.into_async_rw().into_split();
+		let mut muxrx = muxrx.compat();
+		let mut muxtx = muxtx.compat_write();
 
-	let mut tcprx = BufReader::with_capacity(CONFIG.stream.buffer_size, tcprx);
+		let (tcprx, mut tcptx) = tcp.into_split();
+		let tcprx = read_limit.limit(tcprx);
+		let mut tcptx = write_limit.limit(tcptx);
+		let mut tcprx = BufReader::with_capacity(CONFIG.stream.buffer_size, tcprx);
 
-	select! {
-		x = tokio::io::copy_buf(&mut muxrx, &mut tcptx) => x?,
-		x = tokio::io::copy(&mut tcprx, &mut muxtx) => x?,
-	};
+		select! {
+			x = tokio::io::copy_buf(&mut muxrx, &mut tcptx) => x?,
+			x = tokio::io::copy(&mut tcprx, &mut muxtx) => x?,
+		};
+	}
 
 	Ok(())
 }

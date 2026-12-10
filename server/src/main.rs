@@ -79,7 +79,7 @@ lazy_static! {
 	pub static ref CLI: Cli = Cli::parse();
 	#[doc(hidden)]
 	pub static ref CONFIG: Config = {
-		if let Some(path) = &CLI.config {
+		let config = if let Some(path) = &CLI.config {
 			Config::de(
 				&read_to_string(path)
 					.context("failed to read config")
@@ -89,7 +89,12 @@ lazy_static! {
 			.unwrap()
 		} else {
 			Config::default()
-		}
+		};
+
+		config
+			.with_port_env()
+			.context("failed to apply PORT environment variable")
+			.unwrap()
 	};
 	#[doc(hidden)]
 	pub static ref CLIENTS: Mutex<HashMap<String, Client>> = Mutex::new(HashMap::new());

@@ -444,7 +444,7 @@ impl Default for StreamConfig {
 	fn default() -> Self {
 		Self {
 			tcp_nodelay: true,
-			buffer_size: 128 * 1024,
+			buffer_size: 16 * 1024,
 
 			allow_udp: true,
 			allow_wsproxy_udp: false,
@@ -518,6 +518,22 @@ impl StreamConfig {
 }
 
 impl Config {
+	#[doc(hidden)]
+	pub fn with_port_env(mut self) -> anyhow::Result<Self> {
+		match std::env::var("PORT") {
+			Ok(port) => {
+				let port = port
+					.parse::<u16>()
+					.context("PORT must be a valid TCP port")?;
+				self.server.bind.1 = format!("0.0.0.0:{port}");
+			}
+			Err(std::env::VarError::NotPresent) => {}
+			Err(err) => return Err(anyhow::anyhow!("failed to read PORT: {err}")),
+		}
+
+		Ok(self)
+	}
+
 	#[doc(hidden)]
 	pub fn ser(&self) -> anyhow::Result<String> {
 		Ok(match CLI.format {

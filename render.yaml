@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: scramjet-wisp-rust
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
