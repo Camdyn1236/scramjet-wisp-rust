@@ -19,6 +19,7 @@ RUN apt-get update \
 COPY --from=builder /app/target/release/epoxy-server /usr/local/bin/epoxy-server
 
 ENV PORT=4000
+ENV MALLOC_CONF="narenas:1,dirty_decay_ms:1000,muzzy_decay_ms:1000,retain:false"
 EXPOSE 4000
 
 CMD ["epoxy-server"]

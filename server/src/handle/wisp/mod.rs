@@ -45,7 +45,7 @@ async fn copy_fast(
 		let mut mux = Duplex::new(muxrx.compat(), muxtx.compat_write());
 		let mut tcp = tcp;
 
-		tokio::io::copy_bidirectional(&mut tcp, &mut mux).await?;
+		tokio::io::copy_bidirectional_with_sizes(&mut tcp, &mut mux, 2 * 1024, 2 * 1024).await?;
 	}
 
 	#[cfg(feature = "speed-limit")]

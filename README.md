@@ -14,3 +14,5 @@ The repository includes a Dockerfile for deploying `epoxy-server` to Railway or 
 - Render: create a Blueprint from `render.yaml`, or use the Dockerfile as a Web Service.
 
 The server listens on `0.0.0.0:$PORT` when `PORT` is set. Locally, it defaults to `127.0.0.1:4000`.
+
+The server uses a single-threaded async runtime by default, 2 KiB direct-copy buffers, 8 KiB speed-limit buffers, and a single jemalloc arena to minimize idle and per-user RAM.

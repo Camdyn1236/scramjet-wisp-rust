@@ -64,9 +64,9 @@ pub enum SocketTransport {
 #[serde(rename_all = "lowercase")]
 pub enum RuntimeFlavor {
 	/// Single-threaded tokio runtime.
+	#[default]
 	SingleThread,
 	/// Multi-threaded tokio runtime.
-	#[default]
 	MultiThread,
 	/// Alternate multi-threaded tokio runtime.
 	#[cfg(tokio_unstable)]
@@ -345,7 +345,7 @@ impl Default for ServerConfig {
 			use_real_ip_headers: false,
 			non_ws_response: ":3".to_string(),
 
-			max_message_size: 64 * 1024,
+			max_message_size: 32 * 1024,
 
 			log_level: LevelFilter::Info,
 			runtime: RuntimeFlavor::default(),
@@ -445,7 +445,7 @@ impl Default for StreamConfig {
 	fn default() -> Self {
 		Self {
 			tcp_nodelay: true,
-			buffer_size: 16 * 1024,
+			buffer_size: 8 * 1024,
 
 			allow_udp: true,
 			allow_wsproxy_udp: false,
